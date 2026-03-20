@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заявки{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Мои заявки</h2>
+        
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        
+        {% if applications %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Курс</th>
+                            <th>Дата начала</th>
+                            <th>Способ оплаты</th>
+                            <th>Статус</th>
+                            <th>Дата создания</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td>{{ app.id }}</td>
+                            <td>{{ app.course_name }}</td>
+                            <td>{{ app.start_date.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ app.payment_method }}</td>
+                            <td>
+                                {% if app.status.value == 'Новая' %}
+                                    <span class="badge bg-info">{{ app.status.value }}</span>
+                                {% elif app.status.value == 'Идет обучение' %}
+                                    <span class="badge bg-warning">{{ app.status.value }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ app.status.value }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ app.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>
+                                {% if app.can_review %}
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#reviewModal{{ app.id }}">
+                                        Оставить отзыв
+                                    </button>
+                                    
+                                    <div class="modal fade" id="reviewModal{{ app.id }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Отзыв о курсе "{{ app.course_name }}"</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form action="/reviews/create" method="post">
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="application_id" value="{{ app.id }}">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Оценка (1-5)</label>
+                                                            <select name="rating" class="form-select" required>
+                                                                <option value="5">5 - Отлично</option>
+                                                                <option value="4">4 - Хорошо</option>
+                                                                <option value="3">3 - Удовлетворительно</option>
+                                                                <option value="2">2 - Плохо</option>
+                                                                <option value="1">1 - Ужасно</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Ваш отзыв</label>
+                                                            <textarea name="text" class="form-control" rows="3" required minlength="10" maxlength="1000"></textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                                        <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                У вас пока нет заявок. <a href="/applications/create">Создать первую заявку</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

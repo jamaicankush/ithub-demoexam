@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Панель администратора{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Панель администратора</h2>
+        <p>Всего заявок: {{ total }}</p>
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="status" class="form-label">Фильтр по статусу</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">Все статусы</option>
+                            {% for s in statuses %}
+                                <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="search" class="form-label">Поиск (логин, ФИО, курс)</label>
+                        <input type="text" class="form-control" id="search" name="search" value="{{ search if search else '' }}">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Применить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if applications %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Пользователь</th>
+                            <th>Курс</th>
+                            <th>Дата начала</th>
+                            <th>Способ оплаты</th>
+                            <th>Статус</th>
+                            <th>Дата создания</th>
+                            <th>Отзыв</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td>{{ app.id }}</td>
+                            <td>
+                                {{ app.user.full_name }}<br>
+                                <small class="text-muted">{{ app.user.login }}</small>
+                            </td>
+                            <td>{{ app.course_name }}</td>
+                            <td>{{ app.start_date.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ app.payment_method }}</td>
+                            <td>
+                                <form action="/admin/application/{{ app.id }}/status" method="post" style="display: inline;">
+                                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        <option value="Новая" {% if app.status.value == 'Новая' %}selected{% endif %}>Новая</option>
+                                        <option value="Идет обучение" {% if app.status.value == 'Идет обучение' %}selected{% endif %}>Идет обучение</option>
+                                        <option value="Обучение завершено" {% if app.status.value == 'Обучение завершено' %}selected{% endif %}>Обучение завершено</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td>{{ app.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>
+                                {% if app.review %}
+                                    <span class="badge bg-info">Оценка: {{ app.review.rating }}/5</span>
+                                    <button type="button" class="btn btn-sm btn-link" data-bs-toggle="modal" data-bs-target="#reviewModal{{ app.id }}">
+                                        Посмотреть
+                                    </button>
+                                    
+                                    <div class="modal fade" id="reviewModal{{ app.id }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Отзыв о курсе "{{ app.course_name }}"</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p><strong>Оценка:</strong> {{ app.review.rating }}/5</p>
+                                                    <p><strong>Отзыв:</strong></p>
+                                                    <p>{{ app.review.text }}</p>
+                                                    <p class="text-muted small">Оставлен: {{ app.review.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Нет отзыва</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if total_pages > 1 %}
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        {% if current_page > 1 %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ current_page - 1 }}{% if status %}&status={{ status }}{% endif %}{% if search %}&search={{ search }}{% endif %}">Предыдущая</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for p in range(1, total_pages + 1) %}
+                            <li class="page-item {% if p == current_page %}active{% endif %}">
+                                <a class="page-link" href="?page={{ p }}{% if status %}&status={{ status }}{% endif %}{% if search %}&search={{ search }}{% endif %}">{{ p }}</a>
+                            </li>
+                        {% endfor %}
+                        
+                        {% if current_page < total_pages %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ current_page + 1 }}{% if status %}&status={{ status }}{% endif %}{% if search %}&search={{ search }}{% endif %}">Следующая</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">Заявок не найдено</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

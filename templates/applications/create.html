@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Новая заявка{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-center">Создание заявки</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="course_name" class="form-label">Выберите курс</label>
+                        <select class="form-select {% if errors and errors.course_name %}is-invalid{% endif %}" 
+                                id="course_name" name="course_name" required>
+                            <option value="">Выберите курс...</option>
+                            {% for course in courses %}
+                                <option value="{{ course }}" {% if form_data and form_data.course_name == course %}selected{% endif %}>
+                                    {{ course }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if errors and errors.course_name %}
+                            <div class="invalid-feedback">{{ errors.course_name }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="start_date" class="form-label">Желаемая дата начала (ДД.ММ.ГГГГ)</label>
+                        <input type="text" class="form-control {% if errors and errors.start_date %}is-invalid{% endif %}" 
+                               id="start_date" name="start_date" placeholder="01.01.2026" 
+                               value="{{ form_data.start_date if form_data else '' }}" required>
+                        {% if errors and errors.start_date %}
+                            <div class="invalid-feedback">{{ errors.start_date }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Способ оплаты</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" id="cash" value="наличными" 
+                                   {% if not form_data or form_data.payment_method == 'наличными' %}checked{% endif %} required>
+                            <label class="form-check-label" for="cash">Наличными</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" id="transfer" value="переводом по номеру телефона"
+                                   {% if form_data and form_data.payment_method == 'переводом по номеру телефона' %}checked{% endif %}>
+                            <label class="form-check-label" for="transfer">Переводом по номеру телефона</label>
+                        </div>
+                        {% if errors and errors.payment_method %}
+                            <div class="text-danger small">{{ errors.payment_method }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Отправить заявку</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
